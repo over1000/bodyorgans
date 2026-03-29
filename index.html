@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Learning - Fixed Mobile</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jQuery-rwdImageMaps/1.6/jquery.rwdImageMaps.min.js"></script>
+    <style>
+        body { margin: 0; padding: 0; text-align: center; background-color: #ffffff; font-family: sans-serif; }
+        .instruction { background: #333; color: white; padding: 10px; font-size: 14px; position: relative; z-index: 2000; }
+        
+        /* الحاوية يجب أن تكون مضبوطة بدقة */
+        .image-container { 
+            position: relative; 
+            display: inline-block; 
+            margin: 20px auto; 
+            max-width: 100%;
+        }
+
+        img { 
+            max-width: 100%; 
+            height: auto; 
+            display: block; 
+            z-index: 1;
+        }
+
+        /* مربع التركيز المطور */
+        #highlight-box {
+            position: absolute;
+            pointer-events: none;
+            /* استخدام shadow ضخم لتغطية الشاشة */
+            box-shadow: 0 0 0 5000px rgba(0, 0, 0, 0.7); 
+            z-index: 1000;
+            display: none;
+            border: 2px solid #fff;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        /* إخفاء أي زيادة خارج الحاوية لضمان عدم ظهور شريط تمرير */
+        .outer-wrapper { overflow: hidden; position: relative; width: 100%; }
+
+        area { cursor: pointer; outline: none; }
+    </style>
+</head>
+<body>
+
+    <div class="instruction">أنقر على مكبر الصوت او الكلمة لسماع النطق</div>
+
+    <div class="outer-wrapper">
+        <div class="image-container" id="container">
+            <div id="highlight-box"></div>
+            <img src="bodyorgans.png" usemap="#image-map" id="colorImage">
+            <map name="image-map">
+    <area onclick="speak('BODY ORGANS', this)" coords="452,130,1027,307" shape="rect">
+    <area onclick="speak('Frontal lobe', this)" coords="174,376,468,473" shape="rect">
+    <area onclick="speak('parietal lobe', this)" coords="804,317,1111,410" shape="rect">
+    <area onclick="speak('occipital lobe', this)" coords="821,416,1149,502" shape="rect">
+    <area onclick="speak('cerebellum', this)" coords="861,531,1253,616" shape="rect">
+    <area onclick="speak('Temporal lobe', this)" coords="519,527,183,613" shape="rect">
+    <area onclick="speak('pons', this)" coords="444,616,580,708" shape="rect">
+    <area onclick="speak('Muscle', this)" coords="397,637,117,707" shape="rect">
+    <area onclick="speak('Medulla oblongata', this)" coords="780,636,1160,737" shape="rect">
+    <area onclick="speak('BRAIN', this)" coords="509,740,895,804" shape="rect">
+    <area onclick="speak('Skull', this)" coords="887,811,1112,861" shape="rect">
+    <area onclick="speak('Thiroid', this)" coords="675,866,981,931" shape="rect">
+    <area onclick="speak('Lung', this)" coords="322,929,583,1011" shape="rect">
+    <area onclick="speak('Bons', this)" coords="298,987,72,1049" shape="rect">
+    <area onclick="speak('Heart', this)" coords="751,1066,1040,1147" shape="rect">
+    <area onclick="speak('Liver', this)" coords="553,1124,278,1193" shape="rect">
+    <area onclick="speak('Stomach', this)" coords="733,1209,1120,1273" shape="rect">
+    <area onclick="speak('kidneys', this)" coords="447,1380,52,1455" shape="rect">
+    <area onclick="speak('small intestine', this)" coords="775,1360,1097,1464" shape="rect">
+    <area onclick="speak('Skeleton', this)" coords="924,1495,1276,1654" shape="rect">
+    <area onclick="speak('Large intestine', this)" coords="571,1498,158,1615" shape="rect">
+</map>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $('#colorImage').rwdImageMaps();
+            
+            document.body.addEventListener('touchstart', function() {
+                window.speechSynthesis.getVoices();
+            }, {once: true});
+        });
+
+        function speak(word, element) {
+            window.speechSynthesis.cancel();
+            var msg = new SpeechSynthesisUtterance(word);
+            msg.lang = 'en-US';
+            msg.rate = 0.9;
+
+            msg.onend = function() {
+                document.getElementById('highlight-box').style.display = 'none';
+            };
+            
+            window.speechSynthesis.speak(msg);
+
+            // استدعاء وظيفة التظليل مع تأخير بسيط لضمان دقة الحسابات على الموبايل
+            setTimeout(function() {
+                showHighlight(element);
+            }, 10);
+        }
+
+        function showHighlight(areaElement) {
+            var img = document.getElementById('colorImage');
+            var highlight = document.getElementById('highlight-box');
+            
+            // قراءة الإحداثيات الحالية (التي تم تعديلها بواسطة مكتبة rwdImageMaps)
+            var currentCoords = areaElement.coords.split(',');
+            var xCoords = [], yCoords = [];
+
+            for (var i = 0; i < currentCoords.length; i += 2) {
+                xCoords.push(parseFloat(currentCoords[i]));
+                yCoords.push(parseFloat(currentCoords[i+1]));
+            }
+
+            var minX = Math.min(...xCoords);
+            var maxX = Math.max(...xCoords);
+            var minY = Math.min(...yCoords);
+            var maxY = Math.max(...yCoords);
+
+            // تحديد الموقع بدقة متناهية بالنسبة للحاوية
+            highlight.style.left = minX + "px";
+            highlight.style.top = minY + "px";
+            highlight.style.width = (maxX - minX) + "px";
+            highlight.style.height = (maxY - minY) + "px";
+            
+            highlight.style.display = "block";
+        }
+    </script>
+</body>
+</html>
